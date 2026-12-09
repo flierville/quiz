@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Cybersécurité</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-2: #0f172a;
+    --surface: #111a2e;
+    --surface-2: #16213a;
+    --text: #e2e8f0;
+    --muted: #8b98ad;
+    --border: #1f2b45;
+    --accent: #22d3ee;
+    --accent-2: #3b82f6;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(0,0,0,.25), 0 4px 16px rgba(0,0,0,.2);
+    --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+
+  /* En-tête */
+  header {
+    position: relative;
+    padding: 64px 20px 56px;
+    text-align: center;
+    background:
+      radial-gradient(ellipse 70% 80% at 50% 0%, rgba(34,211,238,.14), transparent 70%),
+      linear-gradient(180deg, var(--bg-2), var(--bg));
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  header::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(148,163,184,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+    pointer-events: none;
+  }
+  .logo {
+    position: relative;
+    width: 60px; height: 60px; margin: 0 auto 18px;
+    border-radius: 16px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, rgba(34,211,238,.18), rgba(59,130,246,.18));
+    border: 1px solid rgba(34,211,238,.35);
+    color: var(--accent);
+  }
+  .tag {
+    position: relative;
+    display: inline-block;
+    font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  header h1 {
+    position: relative;
+    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: #fff;
+  }
+  header p { position: relative; margin-top: 10px; color: var(--muted); font-size: 1.02rem; }
+
+  main { max-width: 1150px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  /* Barre de recherche */
+  .toolbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .toolbar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(34,211,238,.15); }
+  .toolbar svg { flex-shrink: 0; color: var(--muted); }
+  .toolbar input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font-size: 1rem; color: var(--text); padding: 6px 0;
+  }
+  .toolbar input::placeholder { color: var(--muted); }
+  .count { font-size: .82rem; color: var(--muted); white-space: nowrap; }
+
+  /* Navigation par section */
+  .nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 36px; }
+  .nav a {
+    font-size: .82rem; font-weight: 500;
+    color: var(--text); text-decoration: none;
+    border: 1px solid var(--border); background: var(--surface);
+    padding: 6px 14px; border-radius: 999px;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .nav a:hover { border-color: var(--accent); color: var(--accent); }
+  .nav a small { color: var(--muted); margin-left: 4px; }
+
+  /* Sections */
+  section { margin-bottom: 44px; scroll-margin-top: 20px; }
+  .section-head {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 18px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer; user-select: none;
+  }
+  .section-head .bar { width: 4px; height: 22px; border-radius: 2px; background: var(--c1); }
+  .section-head h2 { font-size: 1.2rem; font-weight: 700; color: #fff; }
+  .section-head .path { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+  .section-head .badge {
+    margin-left: auto; font-size: .78rem; font-weight: 600;
+    color: var(--muted); background: var(--surface-2);
+    border: 1px solid var(--border); padding: 2px 10px; border-radius: 999px;
+  }
+  .section-head .chev { color: var(--muted); transition: transform .2s; }
+  section.ferme .chev { transform: rotate(-90deg); }
+  section.ferme .grid { display: none; }
+
+  /* Grille de tuiles */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    position: relative;
+    display: flex; flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+    text-decoration: none; color: inherit;
+    overflow: hidden;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    animation: apparition .35s ease both;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+    background: var(--c1); opacity: .8;
+  }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--c1) 60%, var(--border));
+    box-shadow: 0 10px 28px rgba(0,0,0,.35);
+    outline: none;
+  }
+  .icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--c1);
+    background: color-mix(in srgb, var(--c1) 14%, transparent);
+    margin-bottom: 14px;
+  }
+  .card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; color: #fff; }
+  .card p { color: var(--muted); font-size: .9rem; flex: 1; }
+  .go {
+    margin-top: 16px; display: inline-flex; align-items: center; gap: 6px;
+    font-weight: 600; font-size: .88rem; color: var(--c1);
+  }
+  .go span { transition: transform .2s ease; }
+  .card:hover .go span { transform: translateX(4px); }
+
+  /* Chargement / messages */
+  .skeleton {
+    height: 180px; border-radius: var(--radius);
+    background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite;
+  }
+  .message { text-align: center; color: var(--muted); padding: 48px 20px; }
+  .message.err { color: #f87171; }
+
+  footer {
+    text-align: center; color: var(--muted); font-size: .82rem;
+    padding: 24px 20px 32px; border-top: 1px solid var(--border);
+  }
+
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  @keyframes apparition { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @media (max-width: 480px) {
+    header { padding: 44px 16px 40px; }
+    main { padding: 24px 14px 40px; }
+    .grid { gap: 14px; }
+    .section-head .path { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+  </div>
+  <div class="tag">Centre d'entraînement</div>
+  <h1>Quiz Cybersécurité</h1>
+  <p>Choisis un module et évalue tes compétences</p>
+</header>
+
+<main>
+  <div class="toolbar">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="recherche" type="search" placeholder="Rechercher un quiz, un thème..." aria-label="Rechercher un quiz">
+    <span class="count" id="compteur"></span>
+  </div>
+
+  <nav class="nav" id="nav"></nav>
+
+  <div id="contenu">
+    <div class="grid">
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+  </div>
+</main>
+
+<footer>Bonne chance !</footer>
+
+<script>
+  // ===== Configuration =====
+  const USER = 'flierville';
+  const REPO = 'quiz';
+  const BRANCHE = 'HEAD';            // HEAD = branche par défaut du dépôt
+  const NOM_RACINE = 'Général';      // Nom de la section pour les quiz à la racine
+  // Fichiers ignorés (quel que soit le dossier)
+  const EXCLUS = ['index.html', '404.html'];
+  // Liste de secours si l'API GitHub ne répond pas (limite de requêtes atteinte, par exemple)
+  // Mettre le chemin complet : 'reseau/wireshark.html'
+  const QUIZ_SECOURS = [
+    // 'gestion-stress.html',
+    // 'reseau/quiz-wireshark.html',
+  ];
+  // =========================
+
+  const PALETTE = [
+    '#22d3ee', '#3b82f6', '#8b5cf6', '#10b981',
+    '#f59e0b', '#14b8a6', '#6366f1', '#0ea5e9'
+  ];
+
+  const contenu = document.getElementById('contenu');
+  const nav = document.getElementById('nav');
+  const recherche = document.getElementById('recherche');
+  const compteur = document.getElementById('compteur');
+  let quiz = [];
+
+  function hash(str) {
+    let h = 0;
+    for (const c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return h;
+  }
+
+  function joliNom(nom) {
+    const n = nom.replace(/\.html$/i, '').replace(/^quiz[-_]?/i, '').replace(/[-_]+/g, ' ').trim();
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  }
+
+  function echapper(s) {
+    return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const urlDe = chemin => chemin.split('/').map(encodeURIComponent).join('/');
+  const dossierDe = chemin => chemin.includes('/') ? chemin.slice(0, chemin.lastIndexOf('/')) : '';
+  const nomSection = dossier => dossier ? dossier.split('/').map(joliNom).join(' / ') : NOM_RACINE;
+  const idSection = dossier => 'sec-' + (dossier || 'racine').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+
+  // Lit le <title> et la <meta name="description"> de chaque quiz
+  async function lireInfos(chemin) {
+    const fichier = chemin.split('/').pop();
+    const infos = { chemin, dossier: dossierDe(chemin), titre: joliNom(fichier), description: '' };
+    try {
+      const html = await (await fetch(urlDe(chemin))).text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const t = doc.querySelector('title')?.textContent.trim();
+      const d = doc.querySelector('meta[name="description"]')?.content.trim();
+      if (t) infos.titre = t;
+      if (d) infos.description = d;
+    } catch (e) { /* on garde le nom du fichier */ }
+    return infos;
+  }
+
+  // Une seule requête API : l'arbre complet du dépôt (récursif)
+  async function listerFichiers() {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${USER}/${REPO}/git/trees/${BRANCHE}?recursive=1`);
+      if (!r.ok) throw new Error(r.status);
+      const data = await r.json();
+      return data.tree
+        .filter(f => f.type === 'blob' && /\.html?$/i.test(f.path))
+        .map(f => f.path)
+        // ignore les dossiers cachés / techniques (.github, _layouts, ...)
+        .filter(p => !p.split('/').some(seg => seg.startsWith('.') || seg.startsWith('_')))
+        .filter(p => !EXCLUS.includes(p.split('/').pop().toLowerCase()));
+    } catch (e) {
+      return QUIZ_SECOURS;
+    }
+  }
+
+  function grouper(liste) {
+    const groupes = new Map();
+    for (const q of liste) {
+      if (!groupes.has(q.dossier)) groupes.set(q.dossier, []);
+      groupes.get(q.dossier).push(q);
+    }
+    // Racine d'abord, puis ordre alphabétique des dossiers
+    return [...groupes.entries()].sort(([a], [b]) => {
+      if (!a) return -1;
+      if (!b) return 1;
+      return a.localeCompare(b, 'fr');
+    });
+  }
+
+  function carte(q, i) {
+        const titre = echapper(q.titre);
+    const desc = echapper(q.description || 'Teste tes connaissances et obtiens ton certificat.');
+    return `
+      <a class="card" href="${urlDe(q.chemin)}" style="animation-delay:${i * 40}ms">
+        <div class="icon">${titre.charAt(0).toUpperCase()}</div>
+        <h3>${titre}</h3>
+        <p>${desc}</p>
+        <div class="go">Commencer <span>→</span></div>
+      </a>`;
+  }
+
+  function afficher(liste) {
+    compteur.textContent = `${liste.length} quiz`;
+    if (!liste.length) {
+      nav.innerHTML = '';
+      contenu.innerHTML = '<p class="message">Aucun quiz trouvé.</p>';
+      return;
+    }
+    const groupes = grouper(liste);
+
+    nav.innerHTML = groupes.length > 1
+      ? groupes.map(([d, items]) => `<a href="#${idSection(d)}">${echapper(nomSection(d))}<small>${items.length}</small></a>`).join('')
+      : '';
+
+    contenu.innerHTML = groupes.map(([d, items]) => `
+      <section id="${idSection(d)}" style="--c1:${PALETTE[hash(d || 'racine') % PALETTE.length]}">
+        <div class="section-head" role="button" tabindex="0" aria-expanded="true">
+          <span class="chev">▾</span>
+          <span class="bar"></span>
+          <h2>${echapper(nomSection(d))}</h2>
+          ${d ? `<span class="path">/${echapper(d)}</span>` : ''}
+          <span class="badge">${items.length}</span>
+        </div>
+        <div class="grid">${items.map(carte).join('')}</div>
+      </section>`).join('');
+  }
+
+  // Replier / déplier une section
+  contenu.addEventListener('click', e => {
+    const head = e.target.closest('.section-head');
+    if (!head) return;
+    const sec = head.parentElement;
+    sec.classList.toggle('ferme');
+    head.setAttribute('aria-expanded', !sec.classList.contains('ferme'));
+  });
+  contenu.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('section-head')) {
+      e.preventDefault();
+      e.target.click();
+    }
+  });
+
+  async function init() {
+    const chemins = await listerFichiers();
+    if (!chemins.length) {
+      contenu.innerHTML = '<p class="message err">Impossible de charger la liste des quiz. Réessaie dans quelques minutes.</p>';
+      compteur.textContent = '';
+      return;
+    }
+    quiz = (await Promise.all(chemins.map(lireInfos)))
+      .sort((a, b) => a.titre.localeCompare(b.titre, 'fr'));
+    afficher(quiz);
+  }
+
+  recherche.addEventListener('input', () => {
+    const q = norm(recherche.value.trim());
+    afficher(quiz.filter(x => norm(`${x.titre} ${x.description} ${x.dossier}`).includes(q)));
+  });
+
+  init();
+</script>
+</body>
+</html>
